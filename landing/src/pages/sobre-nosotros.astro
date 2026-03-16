@@ -1,0 +1,19 @@
+---
+/*
+ * Spanish about route entry point for the landing.
+ */
+import MainLayout from '../layouts/MainLayout.astro';
+import AboutPageContent from '../components/pages/AboutPageContent.astro';
+
+const locale = 'es' as const;
+---
+
+<MainLayout
+  title="Sobre nosotros | ElectroMakers GYE"
+  description="Resumen institucional y promesa comercial de la tienda."
+  locale={locale}
+  pageKey="about"
+  active="about"
+>
+  <AboutPageContent locale={locale} />
+</MainLayout>

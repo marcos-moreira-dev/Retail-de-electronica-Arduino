@@ -1,0 +1,173 @@
+erDiagram
+    ROLE ||--o{ USER : assigns
+    CATEGORY ||--o{ PRODUCT : groups
+    PRODUCT ||--o{ SKU : offers
+
+    CUSTOMER ||--o| CUSTOMER_ACCOUNT : authenticates
+    CUSTOMER ||--o{ CUSTOMER_ADDRESS : stores
+
+    SUPPLIER ||--o{ PURCHASE : supplies
+    PURCHASE ||--|{ PURCHASE_ITEM : contains
+
+    CUSTOMER ||--o{ ORDER : requests
+    ORDER ||--|{ ORDER_ITEM : contains
+    ORDER ||--o| SHIPPING : coordinates
+    ORDER ||--o| SALE : becomes
+
+    SALE ||--|{ SALE_ITEM : contains
+    SALE ||--o{ PAYMENT : receives
+    SALE ||--o{ RETURN : can_generate
+    RETURN ||--|{ RETURN_ITEM : contains
+
+    SKU ||--o{ INVENTORY_MOVEMENT : affects
+
+    USER ||--o{ PURCHASE : creates
+    USER ||--o{ SALE : registers
+    USER ||--o{ RETURN : processes
+    USER ||--o{ AUDIT_LOG : records
+
+    ROLE {
+        int pk_id
+        string name
+    }
+
+    USER {
+        int pk_id
+        string name
+        string username
+        string password_hash
+        boolean active
+    }
+
+    CATEGORY {
+        int pk_id
+        string name
+        boolean active
+    }
+
+    PRODUCT {
+        int pk_id
+        string name
+        boolean active
+        boolean published
+    }
+
+    SKU {
+        int pk_id
+        string sku_code
+        decimal price
+        boolean active
+    }
+
+    CUSTOMER {
+        int pk_id
+        string name
+        string email
+        string phone
+        boolean active
+    }
+
+    CUSTOMER_ACCOUNT {
+        int pk_id
+        string provider
+        string provider_subject
+        string email
+        int session_version
+    }
+
+    CUSTOMER_ADDRESS {
+        int pk_id
+        string label
+        string address_line
+        boolean preferred
+    }
+
+    SUPPLIER {
+        int pk_id
+        string name
+        string email
+        string phone
+        boolean active
+    }
+
+    PURCHASE {
+        int pk_id
+        string status
+        date placed_at
+        decimal total
+    }
+
+    PURCHASE_ITEM {
+        int pk_id
+        int quantity
+        decimal unit_cost
+    }
+
+    ORDER {
+        int pk_id
+        string public_code
+        string channel
+        string status
+        decimal total
+    }
+
+    ORDER_ITEM {
+        int pk_id
+        int quantity
+        decimal unit_price
+    }
+
+    SHIPPING {
+        int pk_id
+        string shipping_type
+        string status
+        string recipient_name
+    }
+
+    SALE {
+        int pk_id
+        string status
+        decimal total
+        decimal pending_amount
+    }
+
+    SALE_ITEM {
+        int pk_id
+        int quantity
+        decimal unit_price
+        decimal discount
+    }
+
+    PAYMENT {
+        int pk_id
+        string method
+        decimal amount
+        date paid_at
+    }
+
+    RETURN {
+        int pk_id
+        string reason_code
+        string status
+        date created_at
+    }
+
+    RETURN_ITEM {
+        int pk_id
+        int quantity
+        string condition
+    }
+
+    INVENTORY_MOVEMENT {
+        int pk_id
+        string type
+        int quantity_delta
+        date created_at
+    }
+
+    AUDIT_LOG {
+        int pk_id
+        string module
+        string action
+        date created_at
+    }

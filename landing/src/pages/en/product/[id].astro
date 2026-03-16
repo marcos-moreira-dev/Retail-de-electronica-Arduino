@@ -1,0 +1,47 @@
+---
+/*
+ * Dynamic English product route for the landing.
+ */
+import MainLayout from '../../../layouts/MainLayout.astro';
+import ProductDetailPageContent from '../../../components/pages/ProductDetailPageContent.astro';
+import { getLandingProductDetail, getLandingProductPaths } from '../../../lib/storefront-catalog';
+import { getLandingAbsoluteAssetUrl, getLandingAbsoluteUrl } from '../../../i18n/site';
+
+export async function getStaticPaths() {
+  const products = await getLandingProductPaths();
+
+  return products.map((product) => ({
+    params: { id: product.id }
+  }));
+}
+
+const locale = 'en' as const;
+const productId = Astro.params.id ?? '';
+const product = await getLandingProductDetail(productId, locale);
+const structuredData = product
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: product.name,
+      description: product.description,
+      category: product.category,
+      image: [getLandingAbsoluteAssetUrl(product.imagePath)],
+      url: getLandingAbsoluteUrl(locale, 'product', { id: productId }),
+      inLanguage: 'en'
+    }
+  : undefined;
+---
+
+<MainLayout
+  title={product ? `${product.name} | ElectroMakers GYE` : 'Product not found | ElectroMakers GYE'}
+  description={product?.description ?? 'Teaser product detail to guide purchase decisions.'}
+  locale={locale}
+  pageKey="product"
+  pageParams={{ id: productId }}
+  active="catalog"
+  ogType={product ? 'product' : 'website'}
+  ogImage={product?.imageAsset?.src ?? product?.imagePath ?? '/images/og/landing-home-og.jpg'}
+  structuredData={structuredData}
+>
+  <ProductDetailPageContent locale={locale} productId={productId} />
+</MainLayout>

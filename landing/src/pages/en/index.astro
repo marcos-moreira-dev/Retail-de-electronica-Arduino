@@ -1,0 +1,19 @@
+---
+/*
+ * English home route entry point.
+ */
+import MainLayout from '../../layouts/MainLayout.astro';
+import HomePageContent from '../../components/pages/HomePageContent.astro';
+
+const locale = 'en' as const;
+---
+
+<MainLayout
+  title="ElectroMakers GYE | Kits, sensors and boards for real projects"
+  description="Commercial landing for ElectroMakers GYE with a catalog teaser, accessibility baseline and bilingual interface."
+  locale={locale}
+  pageKey="home"
+  active="home"
+>
+  <HomePageContent locale={locale} />
+</MainLayout>

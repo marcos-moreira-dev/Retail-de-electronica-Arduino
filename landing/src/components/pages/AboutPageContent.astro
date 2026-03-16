@@ -1,0 +1,68 @@
+---
+/*
+ * About page content for the landing. Astro keeps copy and markup together so the component can stay self-contained and easy to localize.
+ */
+import type { LandingLocale } from '../../i18n/site';
+
+interface Props {
+  locale: LandingLocale;
+}
+
+const { locale } = Astro.props;
+
+const copy =
+  locale === 'en'
+    ? {
+        eyebrow: 'About',
+        title: 'A technical store with commercial clarity',
+        paragraphOne:
+          'ElectroMakers GYE exists to sell components, kits and boards with practical guidance for students, makers and small teams that need to solve real projects quickly.',
+        paragraphTwo:
+          'Our promise is simple: a curated offer, clear explanations and a direct path to purchase in the storefront without unnecessary noise.'
+      }
+    : {
+        eyebrow: 'Nosotros',
+        title: 'Una tienda técnica con claridad comercial',
+        paragraphOne:
+          'ElectroMakers GYE nace para vender componentes, kits y placas con guía práctica para estudiantes, makers y equipos pequeños que necesitan resolver proyectos reales.',
+        paragraphTwo:
+          'Nuestra promesa es simple: oferta curada, explicaciones claras y un camino directo de compra en el storefront, sin ruido innecesario.'
+      };
+---
+
+<section class="section section-light page-surface">
+  <div class="container about-shell">
+    <div class="about-shell__intro">
+      <span class="eyebrow">{copy.eyebrow}</span>
+      <h1 class="section-title">{copy.title}</h1>
+    </div>
+    <div class="about-shell__body">
+      <p class="section-copy about-shell__lead">{copy.paragraphOne}</p>
+      <p class="section-copy about-shell__secondary-copy">{copy.paragraphTwo}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about-shell {
+    max-width: 920px;
+    display: grid;
+    gap: 40px;
+  }
+
+  .about-shell__body {
+    display: grid;
+    gap: 22px;
+    padding-top: 28px;
+    border-top: 1px solid rgba(11, 19, 32, 0.12);
+  }
+
+  .about-shell__lead {
+    font-size: 1.08rem;
+    color: var(--landing-ink);
+  }
+
+  .about-shell__secondary-copy {
+    margin-top: 0;
+  }
+</style>

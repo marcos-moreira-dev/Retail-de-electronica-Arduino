@@ -1,0 +1,125 @@
+---
+/*
+ * Contact page content for the landing. The component is intentionally static and content-driven so it can be prerendered without client-side JavaScript.
+ */
+import type { LandingLocale } from '../../i18n/site';
+import { getLandingPath } from '../../i18n/site';
+import { getStorefrontUrl } from '../../lib/app-urls';
+
+interface Props {
+  locale: LandingLocale;
+}
+
+const { locale } = Astro.props;
+const storefrontUrl = getStorefrontUrl();
+const catalogPath = locale === 'en' ? getLandingPath('en', 'catalog') : getLandingPath('es', 'catalog');
+
+const copy =
+  locale === 'en'
+    ? {
+        eyebrow: 'Contact',
+        title: 'Commercial channels and service coverage',
+        intro:
+          'Choose the channel that matches your purchase stage: quick guidance, formal quote follow-up or post-order coordination.',
+        channels: 'Channels',
+        channelsList: [
+          'Commercial WhatsApp for quick guidance',
+          'Sales email for quotes and follow-up',
+          'Support for web orders and store pickup coordination'
+        ],
+        location: 'Location',
+        locationBody: 'Guayaquil, Ecuador. Urban coverage area with estimated delivery reach.',
+        schedule: 'Hours',
+        scheduleBody: 'Monday to Saturday, with same-day confirmation through the selected channel.',
+        availabilityNote: 'Reply timing depends on business hours and active request volume.',
+        primaryCta: 'Open store',
+        secondaryCta: 'Browse catalog'
+      }
+     : {
+        eyebrow: 'Contacto',
+        title: 'Canales comerciales y cobertura de atención',
+        intro:
+          'Elige el canal según la etapa de compra: asesoría rápida, seguimiento de cotización o coordinación posterior a la orden.',
+        channels: 'Canales',
+        channelsList: [
+          'WhatsApp comercial para asesoría rápida',
+          'Correo de ventas para cotizaciones y seguimiento',
+          'Atención para órdenes web y coordinación de retiro'
+        ],
+        location: 'Ubicación',
+        locationBody: 'Guayaquil, Ecuador. Zona urbana con cobertura de entrega estimada.',
+        schedule: 'Horario',
+        scheduleBody: 'Lunes a sábado, con confirmación el mismo día por el canal elegido.',
+        availabilityNote: 'Respuesta coordinada según horario comercial y carga operativa.',
+        primaryCta: 'Entrar a la tienda',
+        secondaryCta: 'Ver catálogo'
+      };
+---
+
+<section class="section section-light page-surface">
+  <div class="container">
+    <div class="contact-intro">
+      <span class="eyebrow">{copy.eyebrow}</span>
+      <h1 class="section-title">{copy.title}</h1>
+      <p class="section-copy">{copy.intro}</p>
+    </div>
+
+    <div class="contact-grid">
+      <article class="panel-outline contact-card">
+        <h2 class="section-title contact-card__title">{copy.channels}</h2>
+        <ul class="list contact-card__list">
+          {copy.channelsList.map((item) => <li>{item}</li>)}
+        </ul>
+      </article>
+      <article class="panel-outline contact-card">
+        <h2 class="section-title contact-card__title">{copy.location}</h2>
+        <p class="section-copy">{copy.locationBody}</p>
+      </article>
+      <article class="panel-outline contact-card">
+        <h2 class="section-title contact-card__title">{copy.schedule}</h2>
+        <p class="section-copy">{copy.scheduleBody}</p>
+        <p class="contact-card__note">{copy.availabilityNote}</p>
+      </article>
+    </div>
+
+    <div class="button-row contact-actions">
+      <a class="button button-primary" href={storefrontUrl}>{copy.primaryCta}</a>
+      <a class="button button-secondary" href={catalogPath}>{copy.secondaryCta}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact-intro {
+    margin-bottom: 38px;
+  }
+
+  .contact-grid {
+    display: grid;
+    gap: 30px;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+
+  .contact-card {
+    padding-top: 26px;
+  }
+
+  .contact-card__title {
+    font-size: 1.5rem;
+  }
+
+  .contact-card__list {
+    color: var(--landing-ink-soft);
+    line-height: 2;
+  }
+
+  .contact-card__note {
+    margin: 16px 0 0;
+    color: var(--landing-brand-strong);
+    font-weight: 700;
+  }
+
+  .contact-actions {
+    margin-top: 34px;
+  }
+</style>

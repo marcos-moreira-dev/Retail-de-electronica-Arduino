@@ -1,0 +1,157 @@
+---
+/*
+ * Reusable product teaser card. The card stays purely presentational so list pages can render many items cheaply during build/server rendering.
+ */
+import AssetPlaceholder from './AssetPlaceholder.astro';
+import { getLandingPath } from '../i18n/site';
+import type { ImageMetadata } from 'astro';
+import type { LandingLocale } from '../i18n/site';
+
+interface Props {
+  id: string | number;
+  locale?: LandingLocale;
+  name: string;
+  description: string;
+  price: string;
+  category: string;
+  badge: string;
+  imagePath: string;
+  imageAsset?: ImageMetadata;
+  availabilityLabel?: string;
+}
+
+const {
+  id,
+  locale = 'es',
+  name,
+  description,
+  price,
+  category,
+  badge,
+  imagePath,
+  imageAsset,
+  availabilityLabel
+} = Astro.props;
+/* Product ids already come normalized from the catalog layer, so we can safely use them in DOM ids. */
+const headingId = `product-card-${String(id)}`;
+---
+
+<article class="panel panel-light product-card" aria-labelledby={headingId}>
+  <AssetPlaceholder
+    title={locale === 'en' ? `Product image: ${name}` : `Imagen de producto: ${name}`}
+    path={imagePath}
+    asset={imageAsset}
+    size="square"
+  />
+  <!-- Metadata stays short on purpose: category for orientation, badge for quick commercial status. -->
+  <div class="product-card__meta">
+    <span>{category}</span>
+    <strong>{badge}</strong>
+  </div>
+  <h3 id={headingId}>{name}</h3>
+  <p>{description}</p>
+  {availabilityLabel && <span class="product-card__availability">{availabilityLabel}</span>}
+  <!-- Footer separates price context from the navigation action to keep scanning easy. -->
+  <div class="product-card__footer">
+    <div>
+      <small>{locale === 'en' ? 'From' : 'Desde'}</small>
+      <strong>{price}</strong>
+    </div>
+    <a class="product-card__link" href={getLandingPath(locale, 'product', { id })}>
+      {locale === 'en' ? 'View details' : 'Ver detalle'}
+    </a>
+  </div>
+</article>
+
+<style>
+  .product-card {
+    display: grid;
+    gap: 16px;
+  }
+
+  .product-card:focus-within {
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.26);
+  }
+
+  .product-card__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--landing-ink-soft);
+    font-size: 0.84rem;
+  }
+
+  .product-card__meta strong {
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(15, 118, 110, 0.12);
+    color: var(--landing-brand-strong);
+    font-size: 0.76rem;
+  }
+
+  .product-card h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    color: var(--landing-ink);
+  }
+
+  .product-card p {
+    margin: 0;
+    color: var(--landing-ink-soft);
+    line-height: 1.7;
+  }
+
+  .product-card__availability {
+    color: var(--landing-ink-soft);
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+
+  .product-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .product-card__footer small {
+    display: block;
+    color: var(--landing-ink-soft);
+  }
+
+  .product-card__footer strong {
+    font-size: 1.18rem;
+    color: var(--landing-ink);
+  }
+
+  .product-card__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 118, 110, 0.3);
+    background: rgba(15, 118, 110, 0.08);
+    color: var(--landing-brand-strong);
+    font-weight: 700;
+    transition: background-color 0.2s ease;
+  }
+
+  .product-card__link:hover {
+    background: rgba(15, 118, 110, 0.18);
+  }
+
+  @media (max-width: 560px) {
+    .product-card__footer {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .product-card__link {
+      width: 100%;
+    }
+  }
+</style>

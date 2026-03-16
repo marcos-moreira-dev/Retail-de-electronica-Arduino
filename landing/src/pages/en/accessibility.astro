@@ -1,0 +1,18 @@
+---
+/*
+ * English accessibility route entry point.
+ */
+import MainLayout from '../../layouts/MainLayout.astro';
+import AccessibilityPageContent from '../../components/pages/AccessibilityPageContent.astro';
+
+const locale = 'en' as const;
+---
+
+<MainLayout
+  title="Accessibility | ElectroMakers GYE"
+  description="Accessibility and inclusive experience commitments applied to the marketing landing."
+  locale={locale}
+  pageKey="accessibility"
+>
+  <AccessibilityPageContent locale={locale} />
+</MainLayout>

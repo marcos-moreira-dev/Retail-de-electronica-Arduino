@@ -1,0 +1,25 @@
+{
+  "name": "landing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint": "npm run check",
+    "smoke": "node ./scripts/smoke.mjs",
+    "test": "npm run build && npm run smoke",
+    "verify": "npm run check && npm test",
+    "audit:prod": "npm audit --omit=dev"
+  },
+  "dependencies": {
+    "astro": "5.18.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.6",
+    "typescript": "~5.9.2"
+  },
+  "packageManager": "npm@11.3.0"
+}

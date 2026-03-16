@@ -1,0 +1,19 @@
+---
+/*
+ * English about route entry point.
+ */
+import MainLayout from '../../layouts/MainLayout.astro';
+import AboutPageContent from '../../components/pages/AboutPageContent.astro';
+
+const locale = 'en' as const;
+---
+
+<MainLayout
+  title="About | ElectroMakers GYE"
+  description="Institutional summary and commercial promise of the store."
+  locale={locale}
+  pageKey="about"
+  active="about"
+>
+  <AboutPageContent locale={locale} />
+</MainLayout>

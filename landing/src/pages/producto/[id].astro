@@ -1,0 +1,52 @@
+---
+/*
+ * Dynamic Spanish product route. In Astro, bracket notation means the file receives a route parameter and can generate many static pages from one template.
+ */
+import MainLayout from '../../layouts/MainLayout.astro';
+import ProductDetailPageContent from '../../components/pages/ProductDetailPageContent.astro';
+import { getLandingProductDetail, getLandingProductPaths } from '../../lib/storefront-catalog';
+import { getLandingAbsoluteAssetUrl, getLandingAbsoluteUrl } from '../../i18n/site';
+
+/*
+ * `getStaticPaths()` is Astro's build-time hook for dynamic routes.
+ * It tells Astro which `[id]` pages must be generated ahead of time.
+ */
+export async function getStaticPaths() {
+  const products = await getLandingProductPaths();
+
+  return products.map((product) => ({
+    params: { id: product.id }
+  }));
+}
+
+const locale = 'es' as const;
+/* `Astro.params` contains the dynamic segment extracted from the URL or static path generation. */
+const productId = Astro.params.id ?? '';
+const product = await getLandingProductDetail(productId, locale);
+const structuredData = product
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: product.name,
+      description: product.description,
+      category: product.category,
+      image: [getLandingAbsoluteAssetUrl(product.imagePath)],
+      url: getLandingAbsoluteUrl(locale, 'product', { id: productId }),
+      inLanguage: 'es-EC'
+    }
+  : undefined;
+---
+
+<MainLayout
+  title={product ? `${product.name} | ElectroMakers GYE` : 'Producto no encontrado | ElectroMakers GYE'}
+  description={product?.description ?? 'Detalle teaser de producto para orientar la compra.'}
+  locale={locale}
+  pageKey="product"
+  pageParams={{ id: productId }}
+  active="catalog"
+  ogType={product ? 'product' : 'website'}
+  ogImage={product?.imageAsset?.src ?? product?.imagePath ?? '/images/og/landing-home-og.jpg'}
+  structuredData={structuredData}
+>
+  <ProductDetailPageContent locale={locale} productId={productId} />
+</MainLayout>

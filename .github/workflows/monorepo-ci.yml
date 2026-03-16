@@ -1,0 +1,122 @@
+name: monorepo-ci
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+concurrency:
+  group: monorepo-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-quality:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      JWT_SECRET: ci-admin-secret-please-change
+      JWT_EXPIRES_IN: 8h
+      STOREFRONT_CUSTOMER_JWT_SECRET: ci-storefront-secret-please-change
+      STOREFRONT_CUSTOMER_JWT_EXPIRES_IN: 30d
+      DATABASE_URL: postgresql://arduino_user:arduino_pass@localhost:5432/arduino_store?schema=public
+      CORS_ENABLED: true
+      CORS_ALLOW_CREDENTIALS: true
+      CORS_ALLOWED_ORIGINS: http://localhost:4200,http://localhost:4201,http://localhost:4321
+      CSRF_ORIGIN_CHECK_ENABLED: true
+      CSRF_ALLOWED_ORIGINS: http://localhost:4200,http://localhost:4201,http://localhost:4321
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx prisma validate
+      - run: npm run build
+      - run: npm run lint
+      - run: npm test -- --runInBand
+
+  backend-integration:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: arduino_user
+          POSTGRES_PASSWORD: arduino_pass
+          POSTGRES_DB: arduino_store
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U arduino_user -d arduino_store"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      JWT_SECRET: ci-admin-secret-please-change
+      JWT_EXPIRES_IN: 8h
+      STOREFRONT_CUSTOMER_JWT_SECRET: ci-storefront-secret-please-change
+      STOREFRONT_CUSTOMER_JWT_EXPIRES_IN: 30d
+      DATABASE_URL: postgresql://arduino_user:arduino_pass@localhost:5432/arduino_store?schema=public
+      TEST_DATABASE_URL: postgresql://arduino_user:arduino_pass@localhost:5432/arduino_store?schema=public
+      CORS_ENABLED: true
+      CORS_ALLOW_CREDENTIALS: true
+      CORS_ALLOWED_ORIGINS: http://localhost:4200,http://localhost:4201,http://localhost:4321
+      CSRF_ORIGIN_CHECK_ENABLED: true
+      CSRF_ALLOWED_ORIGINS: http://localhost:4200,http://localhost:4201,http://localhost:4321
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx prisma migrate deploy
+      - run: npx prisma db seed
+      - run: npm run test:integration
+
+  frontend-quality:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: admin-app
+            working_directory: admin-app
+            verify_command: npm run build && npm test -- --watch=false
+            cache_path: admin-app/package-lock.json
+          - name: storefront
+            working_directory: storefront
+            verify_command: npm run build && npm test -- --watch=false
+            cache_path: storefront/package-lock.json
+          - name: landing
+            working_directory: landing
+            verify_command: npm run verify
+            cache_path: landing/package-lock.json
+    defaults:
+      run:
+        working-directory: ${{ matrix.working_directory }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+          cache-dependency-path: ${{ matrix.cache_path }}
+
+      - run: npm ci
+      - run: ${{ matrix.verify_command }}

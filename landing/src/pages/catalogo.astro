@@ -1,0 +1,27 @@
+---
+/*
+ * Spanish catalog route entry point. It wires the page-level metadata and delegates the visual body to the catalog component.
+ */
+import MainLayout from '../layouts/MainLayout.astro';
+import CatalogPageContent from '../components/pages/CatalogPageContent.astro';
+import { getLandingAbsoluteUrl } from '../i18n/site';
+
+const locale = 'es' as const;
+---
+
+<MainLayout
+  title="Catálogo destacado | ElectroMakers GYE"
+  description="Exploración comercial breve de productos publicados antes del flujo completo de compra."
+  locale={locale}
+  pageKey="catalog"
+  active="catalog"
+  structuredData={{
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Catálogo destacado',
+    description: 'Exploración comercial breve de productos publicados antes del flujo completo de compra.',
+    url: getLandingAbsoluteUrl(locale, 'catalog')
+  }}
+>
+  <CatalogPageContent locale={locale} />
+</MainLayout>

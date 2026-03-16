@@ -1,0 +1,74 @@
+---
+/*
+ * Shared footer for the landing. It exposes supporting navigation and contact cues without duplicating footer markup in every page.
+ */
+import { getLandingCommonCopy, getLandingPath } from '../i18n/site';
+import { getStorefrontUrl } from '../lib/app-urls';
+import type { LandingLocale } from '../i18n/site';
+
+interface Props {
+  locale: LandingLocale;
+}
+
+const { locale } = Astro.props;
+const storefrontUrl = getStorefrontUrl();
+const common = getLandingCommonCopy(locale);
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <!-- Footer columns stay data-driven so the same component can serve both languages. -->
+    <div>
+      <h2>{common.footer.summaryTitle}</h2>
+      <p>
+        {common.footer.summaryBody}
+      </p>
+    </div>
+
+    <div>
+      <strong>{common.footer.linksTitle}</strong>
+      <ul class="list">
+        <li><a href={getLandingPath(locale, 'home')}>{common.footer.homeLabel}</a></li>
+        <li><a href={getLandingPath(locale, 'catalog')}>{common.footer.catalogLabel}</a></li>
+        <li><a href={getLandingPath(locale, 'about')}>{common.footer.aboutLabel}</a></li>
+        <li><a href={getLandingPath(locale, 'contact')}>{common.footer.contactLabel}</a></li>
+        <li><a href={storefrontUrl}>{common.storefrontCta}</a></li>
+        <li><a href={getLandingPath(locale, 'accessibility')}>{common.footer.accessibilityLabel}</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <strong>{common.footer.contactTitle}</strong>
+      <ul class="list">
+        <li>{common.footer.contactCity}</li>
+        <li>{common.footer.contactSchedule}</li>
+        <li>{common.footer.contactResponse}</li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding: 36px 0 56px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .site-footer__inner {
+    display: grid;
+    gap: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .site-footer h2,
+  .site-footer strong {
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+  }
+
+  .site-footer p,
+  .site-footer li {
+    color: var(--landing-text-muted);
+    line-height: 1.7;
+  }
+</style>

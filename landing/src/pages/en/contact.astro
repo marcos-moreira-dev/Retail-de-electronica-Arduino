@@ -1,0 +1,19 @@
+---
+/*
+ * English contact route entry point.
+ */
+import MainLayout from '../../layouts/MainLayout.astro';
+import ContactPageContent from '../../components/pages/ContactPageContent.astro';
+
+const locale = 'en' as const;
+---
+
+<MainLayout
+  title="Contact | ElectroMakers GYE"
+  description="Commercial channels, location and service schedule."
+  locale={locale}
+  pageKey="contact"
+  active="contact"
+>
+  <ContactPageContent locale={locale} />
+</MainLayout>

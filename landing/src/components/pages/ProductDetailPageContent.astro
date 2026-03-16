@@ -1,0 +1,242 @@
+---
+/*
+ * Product detail teaser used by the landing. It explains a single product and keeps the real purchase flow delegated to the storefront.
+ */
+import AssetPlaceholder from '../AssetPlaceholder.astro';
+import ProductCard from '../ProductCard.astro';
+import {
+  getLandingProductDetail,
+  getLandingRelatedProducts
+} from '../../lib/storefront-catalog';
+import { getStorefrontUrl } from '../../lib/app-urls';
+import type { LandingLocale } from '../../i18n/site';
+import { getLandingPath } from '../../i18n/site';
+
+interface Props {
+  locale: LandingLocale;
+  productId: string;
+}
+
+const { locale, productId } = Astro.props;
+const storefrontUrl = getStorefrontUrl();
+const catalogPath = getLandingPath(locale, 'catalog');
+/*
+ * Detail and related products are loaded server-side in frontmatter, so the page HTML is already
+ * complete when it reaches the browser.
+ */
+const product = await getLandingProductDetail(productId, locale);
+const relatedProducts = product ? await getLandingRelatedProducts(product, 3, locale) : [];
+
+const copy =
+  locale === 'en'
+    ? {
+        detailStatus: 'Detail status',
+        referenceRange: 'Published reference range',
+        variantsLabel: 'Variants available in the full store',
+        categoryTitle: 'Category context',
+        nextStepTitle: 'Next step',
+        nextStepBody:
+          'Use this summary to validate fit. Then continue to the full store for final variant comparison, cart and checkout.',
+        storefrontCta: 'Open store',
+        backToCatalog: 'Back to catalog',
+        checklistEyebrow: 'In the store you can',
+        checklistTitle: 'Complete purchase with full detail',
+        checklist: [
+          'Compare variants and availability in real time.',
+          'Add products to cart from your shopper session.',
+          'Confirm address, pickup or delivery and checkout.'
+        ],
+        relatedEyebrow: 'Related',
+        relatedTitle: 'More products from this family',
+        relatedBody: 'If this is not the exact item, these options are close alternatives.',
+        notFoundTitle: 'Product not found',
+        notFoundBody: 'This product detail is not available in the current public showcase.',
+        imageTitle: (name: string) => `Product image: ${name}`
+      }
+    : {
+        detailStatus: 'Estado del detalle',
+        referenceRange: 'Rango referencial publicado',
+        variantsLabel: 'Variantes disponibles en la tienda',
+        categoryTitle: 'Contexto de categoría',
+        nextStepTitle: 'Siguiente paso',
+        nextStepBody:
+          'Usa este resumen para validar si te encaja. Luego continua a la tienda para comparar variantes, carrito y checkout.',
+        storefrontCta: 'Entrar a la tienda',
+        backToCatalog: 'Volver al catalogo',
+        checklistEyebrow: 'En la tienda puedes',
+        checklistTitle: 'Completar la compra con detalle completo',
+        checklist: [
+          'Comparar variantes y disponibilidad al momento.',
+          'Agregar productos al carrito con tu sesión de comprador.',
+          'Confirmar dirección, retiro o entrega y cerrar checkout.'
+        ],
+        relatedEyebrow: 'Relacionados',
+        relatedTitle: 'Más productos de esta familia',
+        relatedBody: 'Si este no es el ítem exacto, aquí tienes alternativas cercanas.',
+        notFoundTitle: 'Producto no encontrado',
+        notFoundBody: 'Este detalle no está disponible en la vitrina pública actual.',
+        imageTitle: (name: string) => `Imagen de producto: ${name}`
+      };
+---
+
+{
+  /* Astro templates can branch with plain JavaScript, so we keep "found" and "not found" states in one file. */
+  product ? (
+    <>
+      <section class="section">
+        <div class="container layout-two-col layout-two-col--product">
+          <article class="panel product-summary">
+            <AssetPlaceholder
+              title={copy.imageTitle(product.name)}
+              path={product.imagePath}
+              asset={product.imageAsset}
+              size="wide"
+            />
+            <span class="eyebrow">{product.category}</span>
+            <h1 class="section-title">{product.name}</h1>
+            <p class="section-copy">{product.description}</p>
+
+            {
+              /* This appears only when the detail came from fallback data rather than the live API. */
+              product.sourceMessage && (
+                <div class="notice" role="status" aria-live="polite">
+                  <strong class="notice__title">{copy.detailStatus}</strong>
+                  <p class="notice__copy">{product.sourceMessage}</p>
+                </div>
+              )
+            }
+
+            <div class="metric-strip product-summary__metrics">
+              <div class="metric">
+                <strong>{product.price}</strong>
+                <span>{copy.referenceRange}</span>
+              </div>
+              <div class="metric">
+                <strong>{product.badge}</strong>
+                <span>{product.availabilityLabel}</span>
+              </div>
+              <div class="metric">
+                <strong>{product.skuCount}</strong>
+                <span>{copy.variantsLabel}</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Side column concentrates orientation and next actions around the product. -->
+          <aside class="panel product-side">
+            <div>
+              <strong class="product-side__title">{copy.categoryTitle}</strong>
+              <p class="product-side__copy">{product.categoryDescription}</p>
+            </div>
+
+            <div>
+              <strong class="product-side__title">{copy.nextStepTitle}</strong>
+              <p class="product-side__copy product-side__copy--spaced">{copy.nextStepBody}</p>
+              <div class="button-row">
+                <a class="button button-primary" href={storefrontUrl}>{copy.storefrontCta}</a>
+                <a class="button button-secondary" href={catalogPath}>{copy.backToCatalog}</a>
+              </div>
+            </div>
+
+            <article class="panel panel-light product-side__checklist">
+              <span class="eyebrow">{copy.checklistEyebrow}</span>
+              <h2>{copy.checklistTitle}</h2>
+              <ul>
+                {copy.checklist.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </article>
+          </aside>
+        </div>
+      </section>
+
+      {
+        /* Related products reuse the same teaser card used elsewhere to keep the system consistent. */
+        relatedProducts.length > 0 && (
+          <section class="section section-light section-soft">
+            <div class="container">
+              <span class="eyebrow">{copy.relatedEyebrow}</span>
+              <h2 class="section-title">{copy.relatedTitle}</h2>
+              <p class="section-copy">{copy.relatedBody}</p>
+              <div class="grid grid-3 product-related-grid">
+                {relatedProducts.map((related) => <ProductCard locale={locale} {...related} />)}
+              </div>
+            </div>
+          </section>
+        )
+      }
+    </>
+  ) : (
+    <section class="section">
+      <div class="container">
+        <article class="panel product-not-found">
+          <h1 class="section-title">{copy.notFoundTitle}</h1>
+          <p class="section-copy">{copy.notFoundBody}</p>
+          <div class="button-row product-not-found__actions">
+            <a class="button button-primary" href={catalogPath}>{copy.backToCatalog}</a>
+            <a class="button button-secondary" href={storefrontUrl}>{copy.storefrontCta}</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .product-summary {
+    display: grid;
+    gap: 20px;
+  }
+
+  .product-summary__metrics {
+    margin-top: 8px;
+  }
+
+  .product-side {
+    display: grid;
+    gap: 18px;
+  }
+
+  .product-side__title {
+    display: block;
+    margin-bottom: 10px;
+    font-family: var(--font-display);
+  }
+
+  .product-side__copy {
+    margin: 0;
+    color: var(--landing-text-muted);
+    line-height: 1.8;
+  }
+
+  .product-side__copy--spaced {
+    margin-bottom: 18px;
+  }
+
+  .product-side__checklist {
+    display: grid;
+    gap: 10px;
+  }
+
+  .product-side__checklist h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+  }
+
+  .product-side__checklist ul {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--landing-ink-soft);
+    line-height: 1.8;
+  }
+
+  .product-related-grid {
+    margin-top: 28px;
+  }
+
+  .product-not-found__actions {
+    margin-top: 24px;
+  }
+</style>

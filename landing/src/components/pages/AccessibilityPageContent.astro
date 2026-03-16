@@ -1,0 +1,126 @@
+---
+/*
+ * Accessibility statement page. This is documentation-oriented UI rendered as static HTML so the message remains fast and universally reachable.
+ */
+import type { LandingLocale } from '../../i18n/site';
+
+interface Props {
+  locale: LandingLocale;
+}
+
+const { locale } = Astro.props;
+
+const copy =
+  locale === 'en'
+    ? {
+        eyebrow: 'Accessibility',
+        title: 'Accessibility and inclusive experience statement',
+        intro:
+          'For V1, this landing adopts WCAG 2.2 level AA as the technical reference and keeps native HTML as the first choice before adding ARIA.',
+        commitmentsTitle: 'Current commitments',
+        commitments: [
+          'Keyboard-visible navigation with skip link and focus styles.',
+          'Semantic structure with headings, landmarks and current-page indicators.',
+          'Language selection with equivalent routes in Spanish and English.',
+          'Reduced-motion and higher-contrast support through CSS user preferences.',
+          'Images keep text alternatives or visible backup text when an asset is missing.'
+        ],
+        limitationsTitle: 'Known limitations',
+        limitations: [
+          'Catalog names and descriptions come from the source catalog and may still be authored in Spanish.',
+          'This landing is a public showcase; final purchase actions happen in the storefront.',
+          'Maps, chat or third-party embeds are intentionally omitted until they can be reviewed for accessibility.'
+        ],
+        standardsTitle: 'Reference criteria used in V1',
+        standards: [
+          'W3C WCAG 2.2 AA as the engineering target.',
+          'Native HTML first; ARIA only when native semantics are insufficient.',
+          'Ecuador references web accessibility through NTE INEN-ISO/IEC 40500 and RTE INEN 288 in official planning documents.'
+        ],
+        contactTitle: 'How to report an issue',
+        contactBody:
+          'If a visitor finds a barrier, the team should log the route, browser, assistive technology used and the exact blocked action so it can be fixed with traceability.'
+      }
+    : {
+        eyebrow: 'Accesibilidad',
+        title: 'Declaración de accesibilidad y experiencia inclusiva',
+        intro:
+          'Para la V1, esta landing adopta WCAG 2.2 nivel AA como referencia técnica y prioriza HTML nativo antes de agregar ARIA.',
+        commitmentsTitle: 'Compromisos actuales',
+        commitments: [
+          'Navegación visible por teclado con skip link y estilos de foco.',
+          'Estructura semántica con encabezados, landmarks e indicador de página actual.',
+          'Selector de idioma con rutas equivalentes en español e inglés.',
+          'Soporte para menos movimiento y mayor contraste según preferencias del usuario.',
+          'Las imágenes mantienen texto alternativo o respaldo visible cuando el asset no existe.'
+        ],
+        limitationsTitle: 'Limitaciones conocidas',
+        limitations: [
+          'Los nombres y descripciones del catálogo vienen de la fuente de datos y todavía pueden estar redactados solo en español.',
+          'Esta landing es una vitrina pública; la compra final ocurre en el storefront.',
+          'Mapas, chat o embeds de terceros se omiten a propósito hasta revisarlos con criterio de accesibilidad.'
+        ],
+        standardsTitle: 'Criterio de referencia usado en V1',
+        standards: [
+          'W3C WCAG 2.2 AA como meta de ingeniería.',
+          'HTML nativo primero; ARIA solo cuando la semántica nativa no alcance.',
+          'Ecuador referencia accesibilidad web mediante NTE INEN-ISO/IEC 40500 y RTE INEN 288 en documentos oficiales de planificación.'
+        ],
+        contactTitle: 'Cómo reportar una barrera',
+        contactBody:
+          'Si una persona encuentra una barrera, el equipo debe registrar la ruta, navegador, tecnología asistiva usada y la acción bloqueada para corregirla con trazabilidad.'
+      };
+---
+
+<section class="section section-light page-surface">
+  <div class="container panel panel-light accessibility-shell">
+    <div>
+      <span class="eyebrow">{copy.eyebrow}</span>
+      <h1 class="section-title">{copy.title}</h1>
+      <p class="section-copy">{copy.intro}</p>
+    </div>
+
+    <section>
+      <h2 class="section-title accessibility-shell__title">{copy.commitmentsTitle}</h2>
+      <ul class="list accessibility-shell__list">
+        {copy.commitments.map((item) => <li>{item}</li>)}
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="section-title accessibility-shell__title">{copy.limitationsTitle}</h2>
+      <ul class="list accessibility-shell__list">
+        {copy.limitations.map((item) => <li>{item}</li>)}
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="section-title accessibility-shell__title">{copy.standardsTitle}</h2>
+      <ul class="list accessibility-shell__list">
+        {copy.standards.map((item) => <li>{item}</li>)}
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="section-title accessibility-shell__title">{copy.contactTitle}</h2>
+      <p class="section-copy">{copy.contactBody}</p>
+    </section>
+  </div>
+</section>
+
+<style>
+  .accessibility-shell {
+    max-width: 980px;
+    display: grid;
+    gap: 28px;
+  }
+
+  .accessibility-shell__title {
+    font-size: 1.8rem;
+  }
+
+  .accessibility-shell__list {
+    color: var(--landing-ink-soft);
+    line-height: 1.9;
+  }
+</style>

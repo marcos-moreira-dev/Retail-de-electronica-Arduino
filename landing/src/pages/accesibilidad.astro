@@ -1,0 +1,18 @@
+---
+/*
+ * Spanish accessibility route entry point for the landing.
+ */
+import MainLayout from '../layouts/MainLayout.astro';
+import AccessibilityPageContent from '../components/pages/AccessibilityPageContent.astro';
+
+const locale = 'es' as const;
+---
+
+<MainLayout
+  title="Accesibilidad | ElectroMakers GYE"
+  description="Compromisos de accesibilidad e inclusión aplicados en la landing comercial."
+  locale={locale}
+  pageKey="accessibility"
+>
+  <AccessibilityPageContent locale={locale} />
+</MainLayout>

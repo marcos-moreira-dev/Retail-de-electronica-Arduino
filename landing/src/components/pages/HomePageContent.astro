@@ -1,0 +1,404 @@
+---
+/*
+ * Home page composition for the public landing. In Astro, the frontmatter section runs on the server, prepares catalog data and localized copy, and then the template renders static HTML with that data.
+ */
+import AssetPlaceholder from '../AssetPlaceholder.astro';
+import Icon from '../Icon.astro';
+import CategoryCard from '../CategoryCard.astro';
+import ProductCard from '../ProductCard.astro';
+import { landingHeroMainAsset } from '../../assets/landing-assets';
+import { getLandingCatalogView } from '../../lib/storefront-catalog';
+import { getStorefrontUrl } from '../../lib/app-urls';
+import type { LandingLocale } from '../../i18n/site';
+import { getLandingPath } from '../../i18n/site';
+
+interface Props {
+  locale: LandingLocale;
+}
+
+/*
+ * Even though this is a visual component, Astro allows async data loading directly in frontmatter.
+ * That means the HTML below already receives ready-to-render data and does not need client fetching.
+ */
+const { locale } = Astro.props;
+const storefrontUrl = getStorefrontUrl();
+const catalogPath = getLandingPath(locale, 'catalog');
+const catalog = await getLandingCatalogView({ featuredLimit: 6, productLimit: 12, locale });
+const featuredProducts = catalog.featuredProducts;
+const categories = catalog.categories.slice(0, 3);
+
+/*
+ * For this didactic project, page-specific copy lives close to the component instead of inside a
+ * separate translation engine. That makes the relation between UI sections and text easier to study.
+ */
+const copy =
+  locale === 'en'
+    ? {
+        eyebrow: 'Technical store for real projects',
+        heroTitle: 'Build electronics projects faster with curated kits, sensors and boards.',
+        heroBody:
+          'Start with a clear showcase, compare what matters, and continue to the full store for complete product comparison and checkout.',
+        primaryCta: 'Open store',
+        secondaryCta: 'Browse catalog',
+        trustStripLabel: 'Commercial trust signals',
+        trustCatalogTitle: 'Published catalog',
+        trustCatalogBody: (count: number) => `${count} products currently visible in this showcase.`,
+        trustDeliveryTitle: 'Delivery or pickup',
+        trustDeliveryBody: 'Store pickup and coordinated city delivery.',
+        trustSupportTitle: 'Commercial support',
+        trustSupportBody: 'Replies by WhatsApp and sales email.',
+        statusTitle: 'Showcase status',
+        valueTitle: 'Simple path from discovery to purchase.',
+        featureCatalog: 'Explore highlighted categories and products',
+        featureGuidance: 'Choose parts faster with practical guidance',
+        featureDelivery: 'Continue to the full store for comparison and checkout',
+        categoriesEyebrow: 'Featured categories',
+        categoriesTitle: 'The key families shoppers ask for first',
+        categoriesBody:
+          'Starter kits, sensors and connectivity are prioritized to speed up the first decision.',
+        productsEyebrow: 'Featured products',
+        productsTitle: 'Quick product scan before the full purchase flow',
+        productsBody:
+          'These cards are a quick commercial view. Compare variants, confirm availability and finish checkout in the full store.',
+        trustEyebrow: 'Trust and buying flow',
+        trustTitle: 'Ready for full comparison and checkout?',
+        trustBody:
+          'The landing keeps discovery simple. The full store handles account, cart and checkout in one authenticated flow.',
+        trustCardTitle: 'Next step',
+        trustCardBody:
+          'Open the store to compare variants, validate availability and continue your purchase with session context.',
+        heroAssetTitle: 'Main landing hero image',
+        valueStateTitle: 'Recommended route'
+      }
+    : {
+        eyebrow: 'Tienda técnica para proyectos reales',
+        heroTitle: 'Arma proyectos de electrónica más rápido con kits, sensores y placas curadas.',
+        heroBody:
+          'Empieza con una vitrina clara, compara lo necesario y continúa a la tienda completa para revisar variantes y cerrar tu compra.',
+        primaryCta: 'Entrar a la tienda',
+        secondaryCta: 'Ver catalogo',
+        trustStripLabel: 'Señales de confianza comercial',
+        trustCatalogTitle: 'Catálogo publicado',
+        trustCatalogBody: (count: number) => `${count} productos visibles en esta vitrina.`,
+        trustDeliveryTitle: 'Entrega o retiro',
+        trustDeliveryBody: 'Retiro en tienda o entrega coordinada en ciudad.',
+        trustSupportTitle: 'Soporte comercial',
+        trustSupportBody: 'Respuesta por WhatsApp y correo comercial.',
+        statusTitle: 'Estado de vitrina',
+        valueTitle: 'Ruta simple desde exploración hasta compra.',
+        featureCatalog: 'Explora categorías y productos destacados',
+        featureGuidance: 'Elige más rápido con guía práctica',
+        featureDelivery: 'Continua a la tienda para comparar y cerrar checkout',
+        categoriesEyebrow: 'Categorías destacadas',
+        categoriesTitle: 'Las familias más buscadas desde el primer scroll',
+        categoriesBody:
+          'Priorizamos kits de inicio, sensores y conectividad para acelerar la primera decisión.',
+        productsEyebrow: 'Productos destacados',
+        productsTitle: 'Escaneo rapido antes del flujo completo de compra',
+        productsBody:
+          'Estas tarjetas son una vista rápida comercial. La comparación de variantes, la disponibilidad y el checkout viven en la tienda completa.',
+        trustEyebrow: 'Confianza y flujo de compra',
+        trustTitle: '¿Listo para comparar y cerrar compra?',
+        trustBody:
+          'La landing simplifica la exploración. La tienda completa concentra cuenta, carrito y checkout en un flujo autenticado.',
+        trustCardTitle: 'Siguiente paso',
+        trustCardBody:
+          'Entra a la tienda para comparar variantes, validar disponibilidad y continuar la compra con tu sesión.',
+        heroAssetTitle: 'Hero principal de landing',
+        valueStateTitle: 'Ruta recomendada'
+      };
+---
+
+<section class="section">
+  <div class="container layout-two-col layout-two-col--hero home-hero">
+    <div class="home-hero__content">
+      <!-- Hero follows a classic landing sequence: context -> value -> actions -> trust cues. -->
+      <span class="eyebrow">{copy.eyebrow}</span>
+      <h1 class="section-title home-hero__title">
+        {copy.heroTitle}
+      </h1>
+      <p class="section-copy home-hero__copy">
+        {copy.heroBody}
+      </p>
+      <div class="button-row home-hero__actions">
+        <a class="button button-primary landing-cta" href={storefrontUrl}>
+          <Icon name="shopping-cart" label={copy.primaryCta} tone="light" />
+          <span>{copy.primaryCta}</span>
+        </a>
+        <a class="button button-secondary landing-cta" href={catalogPath}>
+          <Icon name="shopping-bag" label={copy.secondaryCta} tone="light" />
+          <span>{copy.secondaryCta}</span>
+        </a>
+      </div>
+
+      <!-- The trust strip is data-backed, so product count reflects the catalog source in use. -->
+      <div class="trust-strip" aria-label={copy.trustStripLabel}>
+        <article class="trust-chip">
+          <Icon name="package" label={copy.trustCatalogTitle} tone="light" />
+          <div>
+            <strong>{copy.trustCatalogTitle}</strong>
+            <span>{copy.trustCatalogBody(catalog.products.length)}</span>
+          </div>
+        </article>
+        <article class="trust-chip">
+          <Icon name="truck-delivery" label={copy.trustDeliveryTitle} tone="light" />
+          <div>
+            <strong>{copy.trustDeliveryTitle}</strong>
+            <span>{copy.trustDeliveryBody}</span>
+          </div>
+        </article>
+        <article class="trust-chip">
+          <Icon name="shield-check" label={copy.trustSupportTitle} tone="light" />
+          <div>
+            <strong>{copy.trustSupportTitle}</strong>
+            <span>{copy.trustSupportBody}</span>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- Aside complements the copy with visual proof and a short explanation of the route. -->
+    <aside class="grid home-hero__aside">
+      <AssetPlaceholder
+        title={copy.heroAssetTitle}
+        path="landing/public/images/hero/hero-electronica-01.webp"
+        asset={landingHeroMainAsset}
+        size="wide"
+      />
+
+      <div class="panel-ghost home-value-panel">
+        <span class="eyebrow">{copy.valueStateTitle}</span>
+        <h2 class="home-value-panel__title">
+          {copy.valueTitle}
+        </h2>
+        <ul class="landing-feature-list">
+          <li><Icon name="sparkles" label={copy.featureCatalog} tone="light" /> {copy.featureCatalog}</li>
+          <li><Icon name="map-pin" label={copy.featureGuidance} tone="light" /> {copy.featureGuidance}</li>
+          <li><Icon name="truck-delivery" label={copy.featureDelivery} tone="light" /> {copy.featureDelivery}</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+{
+  /* The status notice only renders when the catalog gateway reported a fallback/API warning. */
+  catalog.sourceMessage && (
+    <section class="section home-status">
+      <div class="container">
+        <div class="notice" role="status" aria-live="polite">
+          <strong class="notice__title">{copy.statusTitle}</strong>
+          <p class="notice__copy">{catalog.sourceMessage}</p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<section class="section section-light section-surface">
+  <div class="container">
+    <span class="eyebrow">{copy.categoriesEyebrow}</span>
+    <h2 class="section-title">{copy.categoriesTitle}</h2>
+    <p class="section-copy">
+      {copy.categoriesBody}
+    </p>
+    <!-- Category cards are a teaser, not the full commerce flow. -->
+    <div class="grid grid-3 home-grid-offset">
+      {categories.map((item) => <CategoryCard locale={locale} {...item} />)}
+    </div>
+  </div>
+</section>
+
+<section class="section section-light section-soft">
+  <div class="container">
+    <span class="eyebrow">{copy.productsEyebrow}</span>
+    <h2 class="section-title">{copy.productsTitle}</h2>
+    <p class="section-copy">
+      {copy.productsBody}
+    </p>
+    <!-- Featured products reuse the same presentational card component used in catalog sections. -->
+    <div class="grid grid-3 home-grid-offset">
+      {featuredProducts.map((item) => <ProductCard locale={locale} {...item} />)}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container layout-two-col layout-two-col--split home-trust">
+    <div>
+      <span class="eyebrow">{copy.trustEyebrow}</span>
+      <h2 class="section-title home-trust__title">
+        {copy.trustTitle}
+      </h2>
+      <p class="section-copy">
+        {copy.trustBody}
+      </p>
+    </div>
+    <div class="panel home-trust__card">
+      <strong class="home-trust__card-title">{copy.trustCardTitle}</strong>
+      <p class="home-trust__card-copy">
+        {copy.trustCardBody}
+      </p>
+      <a class="button button-primary landing-cta" href={storefrontUrl}>
+        <Icon name="link" label={copy.primaryCta} tone="light" />
+        <span>{copy.primaryCta}</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .landing-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .home-hero__title {
+    font-size: clamp(2.7rem, 5vw, 5rem);
+    max-width: 760px;
+  }
+
+  .home-hero__copy {
+    font-size: 1.08rem;
+    max-width: 680px;
+  }
+
+  .home-hero__actions {
+    margin-top: 30px;
+  }
+
+  .home-hero__aside {
+    gap: 28px;
+  }
+
+  .trust-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 38px;
+  }
+
+  .trust-chip {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    position: relative;
+  }
+
+  .trust-chip::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 -11px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .trust-chip:last-child::before {
+    display: none;
+  }
+
+  .trust-chip strong {
+    display: block;
+    font-size: 0.92rem;
+  }
+
+  .trust-chip span {
+    display: block;
+    margin-top: 4px;
+    color: var(--landing-text-muted);
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+
+  .home-value-panel__title {
+    margin: 0 0 14px;
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+  }
+
+  .home-value-panel {
+    padding: 22px 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .home-status {
+    padding-top: 0;
+  }
+
+  .home-grid-offset {
+    margin-top: 40px;
+  }
+
+  .home-trust {
+    gap: 34px;
+    align-items: start;
+  }
+
+  .home-trust__title {
+    font-size: clamp(2rem, 4vw, 3.6rem);
+  }
+
+  .home-trust__card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(20, 184, 166, 0.08));
+    border-color: rgba(20, 184, 166, 0.18);
+  }
+
+  .home-trust > div:first-child {
+    padding: 24px 0;
+  }
+
+  .home-trust__card-title {
+    display: block;
+    margin-bottom: 10px;
+    font-family: var(--font-display);
+  }
+
+  .home-trust__card-copy {
+    margin: 0 0 18px;
+    color: var(--landing-text-muted);
+    line-height: 1.8;
+  }
+
+  .landing-feature-list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    line-height: 1.8;
+  }
+
+  .landing-feature-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  @media (max-width: 720px) {
+    .home-hero__title {
+      font-size: clamp(2.2rem, 11vw, 3.4rem);
+    }
+
+    .trust-strip {
+      grid-template-columns: 1fr;
+    }
+
+    .trust-chip::before {
+      inset: auto 0 -10px;
+    }
+
+    .home-grid-offset {
+      margin-top: 28px;
+    }
+  }
+
+  @media (max-width: 1024px) and (min-width: 721px) {
+    .trust-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

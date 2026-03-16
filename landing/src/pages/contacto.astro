@@ -1,0 +1,19 @@
+---
+/*
+ * Spanish contact route entry point for the landing.
+ */
+import MainLayout from '../layouts/MainLayout.astro';
+import ContactPageContent from '../components/pages/ContactPageContent.astro';
+
+const locale = 'es' as const;
+---
+
+<MainLayout
+  title="Contacto | ElectroMakers GYE"
+  description="Canales comerciales, ubicación y horario de atención."
+  locale={locale}
+  pageKey="contact"
+  active="contact"
+>
+  <ContactPageContent locale={locale} />
+</MainLayout>

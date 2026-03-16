@@ -1,0 +1,139 @@
+---
+/*
+ * Main HTML document shell for the landing. In Astro a layout wraps pages with metadata, structured data, header/footer and the main slot content.
+ */
+import '../styles/theme.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { landingHomeOgAsset } from '../assets/landing-assets';
+import {
+  getLandingAbsoluteAssetUrl,
+  getLandingAbsoluteUrl,
+  getLandingAlternateLinks,
+  getLandingCommonCopy,
+  getLandingSiteUrl,
+  toLandingPublicAssetPath
+} from '../i18n/site';
+import type { LandingLocale, LandingNavKey, LandingPageKey, LandingRouteParams } from '../i18n/site';
+
+interface Props {
+  title: string;
+  description: string;
+  locale: LandingLocale;
+  pageKey: LandingPageKey;
+  pageParams?: LandingRouteParams;
+  active?: LandingNavKey;
+  ogImage?: string;
+  ogType?: 'website' | 'product' | 'article';
+  robots?: string;
+  structuredData?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+/*
+ * `Astro.props` is Astro's server-side equivalent of component props.
+ * Because layouts are executed during rendering/build, we can derive metadata here once and keep
+ * page files focused on content instead of repeating SEO boilerplate.
+ */
+const {
+  title,
+  description,
+  locale,
+  pageKey,
+  pageParams = {},
+  active = 'home',
+  ogImage = landingHomeOgAsset.src,
+  ogType = 'website',
+  robots = 'index,follow',
+  structuredData
+} = Astro.props;
+const common = getLandingCommonCopy(locale);
+const alternates = getLandingAlternateLinks(pageKey, pageParams);
+const canonical = getLandingAbsoluteUrl(locale, pageKey, pageParams);
+const siteUrl = getLandingSiteUrl();
+const ogImageUrl = getLandingAbsoluteAssetUrl(ogImage);
+/*
+ * Some pages send one schema object and others send several. We normalize that into an array so
+ * the template can render JSON-LD with a single `.map(...)` expression.
+ */
+const structuredDataItems = Array.isArray(structuredData)
+  ? structuredData
+  : structuredData
+    ? [structuredData]
+    : [];
+const defaultStructuredData: Array<Record<string, unknown>> = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: common.brandName,
+    url: siteUrl,
+    logo: getLandingAbsoluteAssetUrl('/images/branding/logo-horizontal.png')
+  }
+];
+
+if (pageKey === 'home') {
+  /* Home gets an extra WebSite schema because it represents the public root of the landing. */
+  defaultStructuredData.push({
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: common.brandName,
+    url: siteUrl,
+    inLanguage: common.htmlLang
+  });
+}
+
+const jsonLdItems = [...defaultStructuredData, ...structuredDataItems];
+---
+
+<!doctype html>
+<html lang={common.htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <meta name="theme-color" content="#0f766e" />
+    <link rel="canonical" href={canonical} />
+    <!-- Astro templates allow normal JavaScript expressions inside braces. -->
+    {
+      alternates.map((alternate) => (
+        <link rel="alternate" hreflang={alternate.hrefLang} href={alternate.href} />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={getLandingAbsoluteUrl('es', pageKey, pageParams)} />
+    <meta property="og:site_name" content={common.brandName} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={common.htmlLang} />
+    {
+      alternates
+        .filter((alternate) => alternate.hrefLang !== common.htmlLang)
+        .map((alternate) => <meta property="og:locale:alternate" content={alternate.hrefLang} />)
+    }
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:secure_url" content={ogImageUrl} />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <link rel="icon" href={toLandingPublicAssetPath('/images/branding/logo-mark.svg')} type="image/svg+xml" />
+    {
+      /* `set:html` is Astro syntax for injecting raw HTML into the final document. */
+      jsonLdItems.map((item) => (
+        <script is:inline type="application/ld+json" set:html={JSON.stringify(item)} />
+      ))
+    }
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">{common.skipLink}</a>
+    <SiteHeader locale={locale} active={active} pageKey={pageKey} pageParams={pageParams} />
+    <main id="main-content" tabindex="-1">
+      <!-- `slot` is where each page injects its own body into this shared layout. -->
+      <slot />
+    </main>
+    <SiteFooter locale={locale} />
+  </body>
+</html>

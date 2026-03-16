@@ -1,0 +1,20 @@
+---
+/*
+ * Spanish home route entry point. Astro pages are file-based routes, so this file becomes the landing root URL.
+ */
+import MainLayout from '../layouts/MainLayout.astro';
+import HomePageContent from '../components/pages/HomePageContent.astro';
+
+/* This page is intentionally tiny: route entry points only compose layout + page content. */
+const locale = 'es' as const;
+---
+
+<MainLayout
+  title="ElectroMakers GYE | Kits, sensores y placas para proyectos reales"
+  description="Landing comercial de ElectroMakers GYE con vitrina teaser, accesibilidad base e interfaz bilingüe."
+  locale={locale}
+  pageKey="home"
+  active="home"
+>
+  <HomePageContent locale={locale} />
+</MainLayout>

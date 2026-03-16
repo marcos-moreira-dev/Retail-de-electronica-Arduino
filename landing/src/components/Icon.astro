@@ -1,0 +1,44 @@
+---
+/*
+ * Tiny icon adapter around local SVG assets. It keeps icon usage consistent and prevents each component from repeating asset path logic.
+ */
+interface Props {
+  name: string;
+  label?: string;
+  size?: number;
+  tone?: 'default' | 'muted' | 'light';
+  decorative?: boolean;
+}
+
+const { name, label = '', size = 18, tone = 'default', decorative = true } = Astro.props;
+---
+
+<!--
+  This component intentionally stays as a plain <img> instead of an inline SVG component.
+  For a small marketing site, that keeps icon usage simple and avoids repeating accessibility attrs.
+-->
+<img
+  class={`app-icon app-icon--${tone}`}
+  src={`/icons/tabler/${name}.svg`}
+  alt={decorative ? '' : label}
+  width={size}
+  height={size}
+  loading="lazy"
+  decoding="async"
+  aria-hidden={decorative ? 'true' : undefined}
+/>
+
+<style>
+  .app-icon {
+    display: inline-block;
+    flex: 0 0 auto;
+  }
+
+  .app-icon--muted {
+    opacity: 0.72;
+  }
+
+  .app-icon--light {
+    filter: brightness(0) invert(1);
+  }
+</style>

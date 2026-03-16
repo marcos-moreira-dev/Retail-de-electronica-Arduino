@@ -1,0 +1,288 @@
+---
+/*
+ * Catalog teaser page for the landing. This file groups published categories/products and renders a teaser experience that redirects serious purchase work to the storefront.
+ */
+import CategoryCard from '../CategoryCard.astro';
+import ProductCard from '../ProductCard.astro';
+import { getStorefrontUrl } from '../../lib/app-urls';
+import { getLandingCatalogView } from '../../lib/storefront-catalog';
+import type { LandingLocale } from '../../i18n/site';
+
+interface Props {
+  locale: LandingLocale;
+}
+
+const { locale } = Astro.props;
+const storefrontUrl = getStorefrontUrl();
+const catalog = await getLandingCatalogView({ locale });
+/*
+ * We enrich categories with the products that belong to them here, instead of inside the card
+ * components, because grouping data is a page concern and cards should remain dumb/presentational.
+ */
+const categoryGroups = catalog.categories
+  .map((category) => ({
+    ...category,
+    products: catalog.products.filter((product) => product.categoryId === category.id)
+  }))
+  .filter((group) => group.products.length > 0);
+const featuredCategories = categoryGroups.slice(0, 3);
+const teaserGroups = categoryGroups.map((group) => ({
+  ...group,
+  teaserProducts: group.products.slice(0, 4),
+  hiddenCount: Math.max(0, group.products.length - 4)
+}));
+
+const copy =
+  locale === 'en'
+    ? {
+        eyebrow: 'Featured catalog',
+        title: 'Explore product families and continue to full purchase flow',
+        body:
+          'This page is a commercial summary. Product comparison, account, cart and checkout stay in the full store.',
+        statusTitle: 'Showcase status',
+        categoryEyebrow: 'Featured family',
+        countLabel: 'products',
+        shortcutsLabel: 'Category shortcuts',
+        teaserTitle: 'Need a fuller comparison before buying?',
+        teaserBody:
+          'Open the store to compare variants, validate availability and finish checkout without leaving your session.',
+        storefrontCta: 'Open store',
+        emptyTitle: 'There are no published products right now',
+        emptyBody:
+          'As soon as new items are published, this catalog updates and keeps the path ready for checkout in the full store.',
+        moreInStorefront: (count: number) => `${count} more products are available in the full store.`
+      }
+    : {
+        eyebrow: 'Catalogo destacado',
+        title: 'Explora familias y continúa al flujo completo de compra',
+        body:
+          'Esta página es una vista comercial resumida. La comparación fina, la cuenta, el carrito y el checkout viven en la tienda completa.',
+        statusTitle: 'Estado de vitrina',
+        categoryEyebrow: 'Familia destacada',
+        countLabel: 'productos',
+        shortcutsLabel: 'Atajos por categoría',
+        teaserTitle: '¿Quieres comparar con mas detalle antes de comprar?',
+        teaserBody:
+          'Abre la tienda para comparar variantes, validar disponibilidad y cerrar checkout dentro de tu sesion.',
+        storefrontCta: 'Entrar a la tienda',
+        emptyTitle: 'No hay productos publicados por ahora',
+        emptyBody:
+          'Cuando se publiquen nuevos items, este catalogo se actualiza y mantiene listo el salto al checkout de la tienda.',
+        moreInStorefront: (count: number) => `Hay ${count} productos más disponibles en la tienda completa.`
+      };
+---
+
+<section class="section section-light page-surface">
+  <div class="container">
+    <span class="eyebrow">{copy.eyebrow}</span>
+    <h1 class="section-title">{copy.title}</h1>
+    <p class="section-copy">
+      {copy.body}
+    </p>
+
+    {
+      /* The same page can render from API or fallback data, so the notice is conditional. */
+      catalog.sourceMessage && (
+        <div class="notice catalog-status" role="status" aria-live="polite">
+          <strong class="notice__title">{copy.statusTitle}</strong>
+          <p class="notice__copy">{catalog.sourceMessage}</p>
+        </div>
+      )
+    }
+
+    {
+      categoryGroups.length > 0 ? (
+        <div class="catalog-shell">
+          <!-- Intro CTA explains the catalog is a teaser, not the full transaction surface. -->
+          <article class="catalog-teaser">
+            <div>
+              <strong>{copy.teaserTitle}</strong>
+              <p>{copy.teaserBody}</p>
+            </div>
+            <a class="button button-primary catalog-teaser__cta" href={storefrontUrl}>{copy.storefrontCta}</a>
+          </article>
+
+          <!-- Anchor pills create in-page navigation without any client-side router code. -->
+          <div class="catalog-pill-row" aria-label={copy.shortcutsLabel}>
+            {categoryGroups.map((category) => (
+              <a class="catalog-pill" href={`#${category.anchorId}`}>
+                {category.name}
+              </a>
+            ))}
+          </div>
+
+          <div class="grid grid-3 catalog-featured-grid">
+            {featuredCategories.map((category) => <CategoryCard locale={locale} {...category} />)}
+          </div>
+
+          <!-- Each section reuses the same grouped data computed in frontmatter. -->
+          <div class="catalog-sections">
+            {teaserGroups.map((group) => (
+              <section id={group.anchorId} class="catalog-section">
+                <div class="catalog-section__head">
+                  <div>
+                    <span class="eyebrow">{copy.categoryEyebrow}</span>
+                    <h2 class="section-title catalog-section__title">{group.name}</h2>
+                    <p class="section-copy">{group.description}</p>
+                  </div>
+                  <span class="catalog-section__count">
+                    {group.products.length} {copy.countLabel}
+                  </span>
+                </div>
+
+                <div class="grid grid-3 catalog-section__grid">
+                  {group.teaserProducts.map((product) => <ProductCard locale={locale} {...product} />)}
+                </div>
+
+                {
+                  group.hiddenCount > 0 && (
+                    <p class="catalog-section__more">
+                      {copy.moreInStorefront(group.hiddenCount)}
+                      <a href={storefrontUrl}> {copy.storefrontCta}</a>
+                    </p>
+                  )
+                }
+              </section>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <article class="panel-outline catalog-empty">
+          <h2>{copy.emptyTitle}</h2>
+          <p>{copy.emptyBody}</p>
+        </article>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .catalog-status {
+    margin-top: 32px;
+  }
+
+  .catalog-shell {
+    margin-top: 34px;
+  }
+
+  .catalog-teaser {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding: 0 0 30px;
+    border-bottom: 1px solid rgba(11, 19, 32, 0.12);
+  }
+
+  .catalog-teaser strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+  }
+
+  .catalog-teaser p {
+    margin: 8px 0 0;
+    color: var(--landing-ink-soft);
+    line-height: 1.8;
+    max-width: 700px;
+  }
+
+  .catalog-teaser__cta {
+    white-space: nowrap;
+  }
+
+  .catalog-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .catalog-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid rgba(11, 19, 32, 0.12);
+    border-radius: 999px;
+    color: var(--landing-ink);
+    background: rgba(255, 255, 255, 0.52);
+    font-weight: 700;
+  }
+
+  .catalog-featured-grid {
+    margin-top: 32px;
+  }
+
+  .catalog-sections {
+    display: grid;
+    gap: 52px;
+    margin-top: 48px;
+  }
+
+  .catalog-section {
+    display: grid;
+    gap: 18px;
+    scroll-margin-top: 120px;
+  }
+
+  .catalog-section__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .catalog-section__title {
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+  }
+
+  .catalog-section__count {
+    display: inline-flex;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: rgba(15, 118, 110, 0.12);
+    color: var(--landing-brand-strong);
+    font-weight: 700;
+  }
+
+  .catalog-section__grid {
+    margin-top: 32px;
+  }
+
+  .catalog-section__more {
+    margin: 0;
+    color: var(--landing-ink-soft);
+    line-height: 1.75;
+  }
+
+  .catalog-section__more a {
+    color: var(--landing-brand-strong);
+    font-weight: 700;
+  }
+
+  .catalog-empty {
+    margin-top: 32px;
+    padding-top: 28px;
+  }
+
+  .catalog-empty h2 {
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+  }
+
+  .catalog-empty p {
+    margin: 0;
+    color: var(--landing-ink-soft);
+    line-height: 1.8;
+  }
+
+  @media (max-width: 900px) {
+    .catalog-teaser__cta {
+      width: 100%;
+    }
+  }
+</style>

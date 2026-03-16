@@ -1,0 +1,27 @@
+---
+/*
+ * English catalog route entry point.
+ */
+import MainLayout from '../../layouts/MainLayout.astro';
+import CatalogPageContent from '../../components/pages/CatalogPageContent.astro';
+import { getLandingAbsoluteUrl } from '../../i18n/site';
+
+const locale = 'en' as const;
+---
+
+<MainLayout
+  title="Featured catalog | ElectroMakers GYE"
+  description="Short commercial exploration of published products before the full purchase flow."
+  locale={locale}
+  pageKey="catalog"
+  active="catalog"
+  structuredData={{
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Featured catalog',
+    description: 'Short commercial exploration of published products before the full purchase flow.',
+    url: getLandingAbsoluteUrl(locale, 'catalog')
+  }}
+>
+  <CatalogPageContent locale={locale} />
+</MainLayout>

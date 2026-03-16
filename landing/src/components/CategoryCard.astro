@@ -1,0 +1,100 @@
+---
+/*
+ * Reusable category card component. Astro components receive props from the parent page and render presentational HTML with no client hydration.
+ */
+import AssetPlaceholder from './AssetPlaceholder.astro';
+import type { ImageMetadata } from 'astro';
+import type { LandingLocale } from '../i18n/site';
+
+interface Props {
+  locale?: LandingLocale;
+  name: string;
+  description: string;
+  href: string;
+  imagePath: string;
+  imageAsset?: ImageMetadata;
+  productCount?: number;
+}
+
+const { locale = 'es', name, description, href, imagePath, imageAsset, productCount } = Astro.props;
+/*
+ * We generate a stable heading id so `aria-labelledby` can connect the article to its title.
+ * This is useful for assistive technologies and keeps each card self-described.
+ */
+const headingId = `category-card-${name
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')}`;
+---
+
+<article class="panel panel-light category-card" aria-labelledby={headingId}>
+  <!-- The image wrapper handles both optimized Astro assets and plain public-folder images. -->
+  <AssetPlaceholder
+    title={locale === 'en' ? `Category image: ${name}` : `Imagen de categoría: ${name}`}
+    path={imagePath}
+    asset={imageAsset}
+    size="landscape"
+  />
+  {productCount !== undefined && (
+    <span class="category-card__count">
+      {locale === 'en' ? `${productCount} published products` : `${productCount} productos publicados`}
+    </span>
+  )}
+  <h3 id={headingId}>{name}</h3>
+  <p>{description}</p>
+  <a class="category-card__link" href={href}>{locale === 'en' ? 'Explore category' : 'Explorar categoría'}</a>
+</article>
+
+<style>
+  .category-card {
+    display: grid;
+    gap: 18px;
+  }
+
+  .category-card:focus-within {
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.26);
+  }
+
+  .category-card__count {
+    display: inline-flex;
+    width: fit-content;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(15, 118, 110, 0.12);
+    color: var(--landing-brand-strong);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .category-card h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+  }
+
+  .category-card p {
+    margin: 0;
+    color: var(--landing-ink-soft);
+    line-height: 1.7;
+  }
+
+  .category-card__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 118, 110, 0.3);
+    background: rgba(15, 118, 110, 0.08);
+    color: var(--landing-brand-strong);
+    font-weight: 700;
+    transition: background-color 0.2s ease;
+  }
+
+  .category-card__link:hover {
+    background: rgba(15, 118, 110, 0.18);
+  }
+</style>

@@ -1,0 +1,379 @@
+---
+/*
+ * Shared header for all landing pages. It centralizes brand, navigation, language switch and CTA so every route keeps the same information architecture.
+ */
+import Icon from './Icon.astro';
+import {
+  getLandingCommonCopy,
+  getLandingLanguageSwitch,
+  getLandingPath
+} from '../i18n/site';
+import { getStorefrontUrl } from '../lib/app-urls';
+import type {
+  LandingLocale,
+  LandingNavKey,
+  LandingPageKey,
+  LandingRouteParams
+} from '../i18n/site';
+
+interface Props {
+  locale: LandingLocale;
+  pageKey: LandingPageKey;
+  pageParams?: LandingRouteParams;
+  active?: LandingNavKey;
+}
+
+/*
+ * Frontmatter in `.astro` runs before the HTML template below.
+ * Here we prepare all navigation models up front so the markup can stay declarative.
+ */
+const { locale, pageKey, pageParams = {}, active = 'home' } = Astro.props;
+const storefrontUrl = getStorefrontUrl();
+const common = getLandingCommonCopy(locale);
+const languageSwitch = getLandingLanguageSwitch(locale, pageKey, pageParams);
+const navigationLabel = locale === 'en' ? 'Primary navigation' : 'Navegación principal';
+const mobileMenuLabel = locale === 'en' ? 'Menu' : 'Menú';
+const mobileMenuAria = locale === 'en' ? 'Open navigation menu' : 'Abrir menú de navegación';
+
+/*
+ * Instead of hardcoding links in markup twice (desktop/mobile), we define a small navigation model
+ * once and reuse it in both render branches.
+ */
+const nav = [
+  { key: 'home', label: common.nav.home, href: getLandingPath(locale, 'home'), icon: 'home' },
+  {
+    key: 'catalog',
+    label: common.nav.catalog,
+    href: getLandingPath(locale, 'catalog'),
+    icon: 'category-2'
+  },
+  {
+    key: 'about',
+    label: common.nav.about,
+    href: getLandingPath(locale, 'about'),
+    icon: 'info-circle'
+  },
+  {
+    key: 'contact',
+    label: common.nav.contact,
+    href: getLandingPath(locale, 'contact'),
+    icon: 'map-pin'
+  }
+] as const;
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href={getLandingPath(locale, 'home')} aria-label={common.brandName}>
+      <span class="brand__logo-shell" aria-hidden="true">
+        <img
+          class="brand__logo"
+          src="/images/branding/logo-horizontal.png"
+          alt=""
+          width="300"
+          height="75"
+          loading="eager"
+          decoding="async"
+        />
+      </span>
+      <span class="brand__text">
+        <strong>{common.brandName}</strong>
+        <small>{common.brandTagline}</small>
+      </span>
+    </a>
+
+    <nav class="site-nav site-nav--desktop" aria-label={navigationLabel}>
+      <!-- `class:list` is Astro syntax for building class names from arrays/conditions. -->
+      {nav.map((item) => (
+        <a
+          class:list={['site-nav__link', active === item.key && 'is-active']}
+          href={item.href}
+          aria-current={active === item.key ? 'page' : undefined}
+        >
+          <Icon name={item.icon} label={item.label} tone="light" />
+          <span>{item.label}</span>
+        </a>
+      ))}
+    </nav>
+
+    <div class="site-header__actions site-header__actions--desktop">
+      <div class="language-switch" aria-label={common.languageSwitcherLabel}>
+        {languageSwitch.map((item) => (
+          <a
+            class:list={['language-switch__link', item.current && 'is-current']}
+            href={item.href}
+            lang={item.locale === 'en' ? 'en' : 'es'}
+            hreflang={item.locale === 'en' ? 'en' : 'es-EC'}
+            aria-current={item.current ? 'true' : undefined}
+          >
+            {item.label}
+          </a>
+        ))}
+      </div>
+
+      <a class="button button-secondary site-header__cta" href={storefrontUrl}>
+        <Icon name="shopping-cart" label={common.storefrontCta} tone="light" />
+        <span>{common.storefrontCta}</span>
+      </a>
+    </div>
+
+    <details class="site-menu">
+      <!-- Native `details/summary` gives us a lightweight mobile menu without shipping JS hydration. -->
+      <summary class="site-menu__summary" aria-label={mobileMenuAria}>
+        <Icon name="stack-2" label={mobileMenuLabel} tone="light" />
+        <span>{mobileMenuLabel}</span>
+      </summary>
+      <div class="site-menu__panel">
+        <nav class="site-nav site-nav--mobile" aria-label={navigationLabel}>
+          {nav.map((item) => (
+            <a
+              class:list={['site-nav__link', active === item.key && 'is-active']}
+              href={item.href}
+              aria-current={active === item.key ? 'page' : undefined}
+            >
+              <Icon name={item.icon} label={item.label} tone="light" />
+              <span>{item.label}</span>
+            </a>
+          ))}
+        </nav>
+
+        <div class="site-header__actions site-header__actions--mobile">
+          <div class="language-switch" aria-label={common.languageSwitcherLabel}>
+            {languageSwitch.map((item) => (
+              <a
+                class:list={['language-switch__link', item.current && 'is-current']}
+                href={item.href}
+                lang={item.locale === 'en' ? 'en' : 'es'}
+                hreflang={item.locale === 'en' ? 'en' : 'es-EC'}
+                aria-current={item.current ? 'true' : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+
+          <a class="button button-secondary site-header__cta" href={storefrontUrl}>
+            <Icon name="shopping-cart" label={common.storefrontCta} tone="light" />
+            <span>{common.storefrontCta}</span>
+          </a>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 18px 0;
+    background: rgba(11, 19, 32, 0.72);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand__logo-shell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    border-radius: 14px;
+    background: rgba(247, 250, 252, 0.96);
+    border: 1px solid rgba(11, 19, 32, 0.12);
+  }
+
+  .brand__logo {
+    display: block;
+    width: clamp(126px, 18vw, 168px);
+    height: auto;
+  }
+
+  .brand__text {
+    display: grid;
+    gap: 3px;
+  }
+
+  .brand__text strong {
+    font-size: 0.95rem;
+  }
+
+  .brand__text small {
+    color: var(--landing-text-muted);
+    font-size: 0.76rem;
+  }
+
+  .site-nav {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .site-nav__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 999px;
+    color: var(--landing-text-muted);
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .site-nav__link:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--landing-text);
+  }
+
+  .site-nav__link.is-active {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--landing-text);
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .language-switch {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .language-switch__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 9px 12px;
+    color: var(--landing-text-muted);
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+
+  .language-switch__link.is-current {
+    background: rgba(20, 184, 166, 0.18);
+    color: var(--landing-text);
+  }
+
+  .site-header__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    gap: 10px;
+    white-space: nowrap;
+  }
+
+  .site-menu {
+    display: none;
+  }
+
+  .site-menu__summary {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--landing-text);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .site-menu__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .site-menu__summary::marker {
+    content: '';
+  }
+
+  .site-menu__panel {
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(11, 19, 32, 0.84);
+    display: grid;
+    gap: 14px;
+  }
+
+  @media (max-width: 960px) {
+    .site-nav--desktop,
+    .site-header__actions--desktop {
+      display: none;
+    }
+
+    .site-menu {
+      display: block;
+      margin-left: auto;
+    }
+
+    .site-menu[open] {
+      width: 100%;
+      order: 3;
+      margin-left: 0;
+    }
+
+    .site-nav--mobile {
+      display: grid;
+      gap: 8px;
+    }
+
+    .site-nav--mobile .site-nav__link {
+      width: 100%;
+      justify-content: flex-start;
+    }
+
+    .site-header__actions--mobile {
+      display: grid;
+      gap: 12px;
+    }
+
+    .site-header__actions--mobile .language-switch {
+      width: fit-content;
+      max-width: 100%;
+    }
+
+    .site-header__actions--mobile .site-header__cta {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .brand__text small,
+    .brand__text strong {
+      display: none;
+    }
+
+    .brand__logo {
+      width: 132px;
+    }
+  }
+</style>
