@@ -285,6 +285,7 @@ npm run verify
 
 - guía de GitHub + Render: [docs/17_PUBLICACION_GITHUB_Y_RENDER.md](docs/17_PUBLICACION_GITHUB_Y_RENDER.md)
 - plantilla inicial de Render: [render.yaml](render.yaml)
+- variables de ejemplo para Render: [render.env.example](render.env.example)
 - manual de usuario para cliente: [docs/14_MANUAL_USUARIO_FINAL.md](docs/14_MANUAL_USUARIO_FINAL.md)
 
 ## Licencia

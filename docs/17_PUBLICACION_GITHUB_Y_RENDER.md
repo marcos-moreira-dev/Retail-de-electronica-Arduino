@@ -21,6 +21,18 @@ Este documento resume como dejar el proyecto listo para GitHub y como preparar u
 - logs locales
 - `dist/`, caches y artefactos generados
 
+## Archivos de ejemplo para calibrar ambientes
+
+El repo ya deja ejemplos concretos para no adivinar variables:
+
+- `backend/.env.example`
+- `backend/.env.production.example`
+- `backend/.env.render.example`
+- `admin-app/.env.example`
+- `storefront/.env.example`
+- `landing/.env.example`
+- `render.env.example`
+
 ## Contrasenas del admin
 
 La contrasena del admin no se guarda en el frontend.
@@ -78,6 +90,8 @@ Variables minimas:
 - `storefront/public/runtime-config.js` con URL real de API y `googleClientId`
 - `landing` con `PUBLIC_SITE_URL` y `PUBLIC_STOREFRONT_URL`
 - Google Cloud Console con origenes autorizados para el dominio final
+
+Si quieres preparar todo antes de entrar al panel de Render, toma `render.env.example` como hoja de trabajo central.
 
 ## Nota importante sobre SPAs
 
