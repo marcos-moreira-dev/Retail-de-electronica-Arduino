@@ -1,0 +1,62 @@
+name: backend-ci
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://arduino_user:arduino_pass@localhost:5432/arduino_store?schema=public
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx prisma validate
+      - run: npm run build
+      - run: npm run lint
+      - run: npm run test -- --runInBand
+      - run: npm run test:e2e -- --runInBand
+
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: arduino_user
+          POSTGRES_PASSWORD: arduino_pass
+          POSTGRES_DB: arduino_store
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U arduino_user -d arduino_store"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://arduino_user:arduino_pass@localhost:5432/arduino_store?schema=public
+      TEST_DATABASE_URL: postgresql://arduino_user:arduino_pass@localhost:5432/arduino_store?schema=public
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx prisma migrate deploy
+      - run: npx prisma db seed
+      - run: npm run test:integration
