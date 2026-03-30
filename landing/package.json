@@ -15,7 +15,7 @@
     "audit:prod": "npm audit --omit=dev"
   },
   "dependencies": {
-    "astro": "5.18.0"
+    "astro": "6.1.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.6",
